@@ -41,7 +41,7 @@ WHOIS and registration details
   ✓ Registration Date: 1997-09-15T04:00:00Z
   ✓ Last Updated: 2019-09-09T15:39:04Z
   ✓ Expiration Date: 2028-09-14T04:00:00Z
-  ✓ Status: ACTIVE
+  ✓ Status: clientDeleteProhibited, clientTransferProhibited, clientUpdateProhibited, serverDeleteProhibited, serverTransferProhibited, serverUpdateProhibited
 
   Registrant Information:
   →   Organization: Google LLC
@@ -53,6 +53,7 @@ WHOIS and registration details
 
 ▓▓▓ SECURITY HEADERS 🛡️ ▓▓▓
 HTTP security header analysis
+  → Checked after redirect: https://www.google.com/
   ✗ HSTS: Not enabled
   ✓ X-Frame-Options: Set
   ✗ X-Content-Type-Options: Not set
@@ -60,7 +61,7 @@ HTTP security header analysis
 ▓▓▓ SSL CERTIFICATE 🔒 ▓▓▓
 TLS/SSL certificate details
   ✓ SSL Certificate: Valid
-  → Issuer: Validity
+  → Issuer: CN=WR2,O=Google Trust Services,C=US
   → Expires: Aug 25 08:35:29 2025 GMT
   → Days until expiry: 58 days
 
@@ -73,8 +74,8 @@ SPF, DKIM, and DMARC configuration
       • _spf.google.com
 
   → DKIM Selectors: Checking common selectors...
-  ✗ DKIM: No selectors found
-    ⚠ Email authentication not configured
+  → DKIM: None of the common selectors found
+    DKIM may still be in use under a different selector
 
   ✓ DMARC Record: Found
   →   Policy: v=DMARC1; p=reject; rua=mailto:mailauth-reports@google.com
@@ -82,7 +83,7 @@ SPF, DKIM, and DMARC configuration
   →   Reporting: Enabled
 
 ▓▓▓ WEBSITE STATUS 🌍 ▓▓▓
-HTTP/HTTPS connectivity check
+HTTPS connectivity check
   → HTTPS Status: 301 Redirect
 
 Analysis complete for google.com
@@ -212,41 +213,42 @@ done
 ./domaincheck.sh example.com > analysis_report.txt
 
 # Remove colors for clean output
-./domaincheck.sh example.com | sed 's/\x1b\[[0-9;]*m//g' > clean_report.txt
+NO_COLOR=1 ./domaincheck.sh example.com > clean_report.txt
 
 # Check SSL certificate expiry only
 ./domaincheck.sh example.com | grep -A 5 "SSL Certificate"
 
 # Monitor DMARC policies
-./domaincheck.sh example.com | grep -A 10 "DMARC Policy"
+./domaincheck.sh example.com | grep -A 3 "DMARC Record"
 ```
 
 ## 🔍 What It Analyzes
 
 ### 🌍 DNS Resolution
-- **IPv4/IPv6 Addresses** with geolocation data
+- **IPv4/IPv6 Addresses**
 - **Name Servers** configuration  
 - **Mail Exchange (MX)** records with priorities
-- **Geographic Intelligence** (city, region, country, ISP)
 
 ### 🛡️ Email Security
-- **SPF Records** - Sender Policy Framework validation
-- **DKIM Analysis** - DomainKeys signature verification  
+- **SPF Records** - Policy, enforcement level, and included domains
+- **DKIM Analysis** - Looks for keys under common selectors. DKIM may be in use under a selector that isn't checked
 - **DMARC Policies** - Authentication and reporting configuration
   - Policy actions (none/quarantine/reject)
-  - Enforcement percentages
-  - Report destination addresses
-  - Alignment settings
+  - Whether reporting is enabled
+  - Policies inherited from a parent domain
 
 ### 🌐 Web Services
-- **HTTP/HTTPS Connectivity** testing
+- **HTTPS Connectivity** testing
 - **SSL/TLS Certificates** with detailed analysis:
-  - Certificate authority and subject information
+  - Trust verification (expiry, issuer, and hostname)
+  - Certificate authority
   - Expiration dates with warnings
   - Days remaining calculation
   - Validity verification
 
 ### 🔒 Security Headers
+Redirects are followed, so the headers checked are those of the final page.
+
 - **HSTS** (HTTP Strict Transport Security)
 - **X-Frame-Options** (Clickjacking protection)
 - **X-Content-Type-Options** (MIME sniffing protection)
@@ -280,7 +282,7 @@ WHOIS and registration details
   ✓ Registration Date: 1997-09-15
   ✓ Last Updated: 2024-09-09T15:39:04Z
   ✓ Expiration Date: 2028-09-14T04:00:00Z
-  ✓ Status: ACTIVE
+  ✓ Status: clientTransferProhibited
 
   Registrant Information:
   → Name: REDACTED FOR PRIVACY
@@ -297,7 +299,8 @@ WHOIS and registration details
   → Name: Technical Support
   → Email: tech@example.com
 
-  ⚠️  Note: This domain appears to use WHOIS privacy protection
+  🔒 WHOIS Privacy Protection Active
+  Some or all contact information is hidden
 ```
 
 The tool automatically detects when domains use privacy protection services and alerts you accordingly.
@@ -328,18 +331,14 @@ The tool automatically detects when domains use privacy protection services and 
 - **Automatic OS Detection** - Adapts to macOS, Linux, FreeBSD
 - **Platform-Specific Date Parsing** - Handles BSD vs GNU date differences
 - **Graceful Degradation** - Continues analysis if some checks fail
-- **Timeout Handling** - Prevents hanging on unresponsive services
 
 ### Performance & Reliability
-- **Connection Timeouts** - 10-second limits prevent hanging
-- **Parallel Processing** - Efficient DNS query execution
-- **Error Handling** - Comprehensive fallback mechanisms
+- **HTTPS Timeouts** - HTTPS requests are limited to 10 seconds
 - **Input Validation** - Domain format verification
 
 ### Data Sources
-- **DNS Queries** - Direct authoritative lookups
-- **Geolocation** - ip-api.com (free, no API key required)
-- **SSL Analysis** - OpenSSL direct certificate inspection
+- **DNS Queries** - Your system's configured DNS resolver
+- **SSL Analysis** - curl verifies trust; OpenSSL reads certificate details
 - **WHOIS Data** - Standard protocol queries
 
 ## 🤝 Contributing
@@ -367,6 +366,9 @@ We welcome contributions! Here's how you can help:
 
 ### 🧪 Testing
 ```bash
+# Run the regression tests (no network needed)
+tests/run.sh
+
 # Test basic functionality
 ./domaincheck.sh example.com
 
@@ -399,7 +401,6 @@ We welcome contributions! Here's how you can help:
 - Tool queries public DNS records only
 - Uses publicly available WHOIS databases
 - Makes standard HTTP requests (no cookies/tracking)
-- Geolocation from public APIs (no user data stored)
 
 ## 📄 License
 
